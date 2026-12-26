@@ -4,7 +4,7 @@
 
 LinuxOps is a hands-on Linux infrastructure project built to practice real-world server administration, storage management, monitoring, backup and recovery, networking, access control, and automation.
 
-The project runs on Ubuntu Server 24.04 LTS inside Oracle VirtualBox and uses Bash scripts and systemd timers to automate recurring administrative tasks.
+The project runs on Ubuntu Server 24.04.5 LTS inside Oracle VirtualBox and uses Bash scripts and systemd timers to automate recurring administrative tasks.
 
 ## Infrastructure Architecture
 
@@ -20,17 +20,17 @@ The project runs on Ubuntu Server 24.04 LTS inside Oracle VirtualBox and uses Ba
 | Filesystem | ext4 |
 | Storage Management | LVM |
 | Remote Administration | OpenSSH |
-| Automation | Bash & systemd |
+| Automation | Bash and systemd |
 
 ### Architecture Overview
 
 ```text
 Ubuntu Desktop Host
         |
-   VirtualBox
+    VirtualBox
         |
-   LinuxOps VM
-   Ubuntu Server 24.04
+    LinuxOps VM
+ Ubuntu Server 24.04
         |
    +----+-------------------+
    |                        |
@@ -70,24 +70,34 @@ Script: `scripts/monitoring/system_health.sh`
 
 Mount point: `/mnt/linuxops-data`
 
-### 3. Backup and Recovery
+### 3. Storage Inventory and Monitoring
+
+- Displays block devices and filesystem information.
+- Reports LVM physical volumes, volume groups and logical volumes.
+- Monitors filesystem utilization.
+- Generates capacity warnings at 85% usage.
+
+Script: `scripts/storage/storage_report.sh`
+
+### 4. Backup and Recovery
 
 - Automates compressed backups using `tar`.
 - Stores backup archives on dedicated LVM storage.
-- Generates SHA-256 checksums for integrity verification.
-- Tested archive extraction and file recovery.
+- Generates SHA-256 checksums.
+- Verifies backup integrity.
+- Tests archive extraction and file recovery.
 - Configured scheduled backups using systemd timers.
 
 Script: `scripts/backup/backup.sh`
 
-### 4. User and Access Management
+### 5. User and Access Management
 
 - Created a dedicated Linux group and administrative user.
 - Configured group ownership and directory permissions.
 - Applied setgid permissions for shared storage.
 - Tested access using a separate Linux user account.
 
-### 5. Network Diagnostics
+### 6. Network Diagnostics
 
 - Inspects network interfaces and IP addresses.
 - Displays routing and DNS configuration.
@@ -96,12 +106,22 @@ Script: `scripts/backup/backup.sh`
 
 Script: `scripts/networking/network_check.sh`
 
-### 6. Linux Automation
+### 7. Bash Automation
 
 - Bash scripting for administrative tasks.
-- systemd oneshot services.
-- systemd timers for recurring jobs.
-- Automated monitoring and backup execution.
+- Automated health reporting.
+- Automated storage inventory.
+- Backup automation and integrity verification.
+
+### 8. systemd Service and Timer Automation
+
+- Configured a oneshot backup service.
+- Scheduled daily backup execution.
+- Configured a oneshot monitoring service.
+- Scheduled monitoring every 15 minutes.
+- Verified successful manual service execution.
+
+Documentation: `docs/systemd-automation.md`
 
 ## Repository Structure
 
@@ -111,7 +131,8 @@ LinuxOps/
 │   ├── backup-recovery.md
 │   ├── infrastructure-baseline.md
 │   ├── networking.md
-│   └── storage-management.md
+│   ├── storage-management.md
+│   └── systemd-automation.md
 ├── scripts/
 │   ├── backup/
 │   │   └── backup.sh
@@ -120,6 +141,7 @@ LinuxOps/
 │   ├── networking/
 │   │   └── network_check.sh
 │   └── storage/
+│       └── storage_report.sh
 ├── tests/
 ├── logs/
 ├── backups/
@@ -139,7 +161,7 @@ The project includes practical validation of:
 - Backup extraction and recovery.
 - Linux user and group permissions.
 - Network connectivity and DNS resolution.
-- systemd service and timer configuration.
+- systemd service and timer execution.
 
 ## Technologies Used
 
